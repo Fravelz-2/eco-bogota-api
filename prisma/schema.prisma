@@ -1,0 +1,201 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  CITIZEN
+  RECYCLER
+  SCHOOL
+  ADMIN
+}
+
+enum ReportType {
+  ILLEGAL_DUMP
+  FULL_CONTAINER
+  HAZARDOUS_WASTE
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  IN_REVIEW
+  RESOLVED
+  REJECTED
+}
+
+enum RecyclerStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      UserRole @default(CITIZEN)
+  ecoPoints Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  classifications Classification[]
+  reports         Report[]
+  recyclerProfile RecyclerProfile?
+  school          School?
+  userChallenges  UserChallenge[]
+  notifications   Notification[]
+  passwordResets  PasswordResetToken[]
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model RecyclingPoint {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  address   String
+  latitude  Float
+  longitude Float
+  hours     String
+  materials  String[]
+  category   String    @default("general")
+  source     String?
+  verifiedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([latitude, longitude])
+}
+
+model RecyclerProfile {
+  id          String         @id @default(cuid())
+  userId      String?        @unique
+  user        User?          @relation(fields: [userId], references: [id])
+  name        String
+  association String?
+  phone       String?
+  whatsapp    String?
+  address     String
+  latitude    Float
+  longitude   Float
+  materials   String[]
+  schedule    String
+  status      RecyclerStatus @default(PENDING)
+  verifiedAt  DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([status])
+}
+
+model Classification {
+  id           String   @id @default(cuid())
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id])
+  imageUrl     String?
+  materialName String
+  materialType String
+  isRecyclable Boolean
+  bin          String
+  preparation  String
+  tip          String
+  co2SavedKg   Float    @default(0.1)
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model Report {
+  id              String       @id @default(cuid())
+  userId          String?
+  user            User?        @relation(fields: [userId], references: [id])
+  type            ReportType
+  status          ReportStatus @default(PENDING)
+  description     String?
+  imageUrl        String?
+  latitude        Float
+  longitude       Float
+  address         String?
+  moderationNote  String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Article {
+  id        String   @id @default(cuid())
+  title     String
+  slug      String   @unique
+  excerpt   String
+  content   String
+  category  String
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Challenge {
+  id           String          @id @default(cuid())
+  title        String
+  description  String
+  targetCount  Int
+  rewardPoints Int             @default(50)
+  active       Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  participants UserChallenge[]
+}
+
+model UserChallenge {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  progress    Int       @default(0)
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([userId, challengeId])
+  @@index([userId])
+}
+
+model School {
+  id        String   @id @default(cuid())
+  userId    String?  @unique
+  user      User?    @relation(fields: [userId], references: [id])
+  name      String
+  locality  String
+  ecoPoints Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+}

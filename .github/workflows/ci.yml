@@ -1,0 +1,65 @@
+name: Continuous Integration - CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ecobogota
+          POSTGRES_PASSWORD: ecobogota
+          POSTGRES_DB: ecobogota
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ecobogota -d ecobogota"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NODE_ENV: development
+      ALLOW_LOCALHOST_DB: 'true'
+      DATABASE_URL: postgresql://ecobogota:ecobogota@localhost:5432/ecobogota?schema=public
+      REDIS_URL: redis://localhost:6379
+      JWT_SECRET: ci-test-secret-min-32-characters-long
+      CORS_ORIGIN: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+      - run: cp .env.example .env
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec prisma generate
+      - run: pnpm exec prisma validate
+      - run: pnpm exec prisma migrate deploy
+      - run: pnpm run lint
+      - run: pnpm run format:check
+      - run: pnpm run build
+      - run: pnpm test
+      - run: pnpm run test:e2e
+      - run: NODE_ENV=development pnpm run export:openapi /tmp/openapi.json
+      - run: node -e "JSON.parse(require('fs').readFileSync('/tmp/openapi.json','utf8')); console.log('openapi export OK')"
