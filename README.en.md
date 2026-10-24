@@ -26,7 +26,7 @@ A real backend with Postgres and Prisma, tests, and CI. Together with eco-bogota
   </a>
 </p>
 
-## ✨ Features
+## Features
 
 - NestJS, Prisma, and Postgres.
 - `pnpm test` and `pnpm test:e2e`.
@@ -35,13 +35,13 @@ A real backend with Postgres and Prisma, tests, and CI. Together with eco-bogota
 > [!NOTE]
 > This repo does not stand alone. The map lives in eco-bogota-web.
 
-## 🛠️ Tech stack
+## Tech stack
 
 - **NestJS** — the HTTP service.
 - **Prisma and Postgres** — data and migrations.
 - **pnpm** — `start:dev`, `db:migrate`, `test`.
 
-## 🚀 Quick start
+## Quick start
 
 ```bash
 cp .env.example .env
@@ -52,14 +52,14 @@ pnpm start:dev
 > [!IMPORTANT]
 > You need `.env` (from `.env.example`) and a Postgres database before migrating.
 
-## 📖 Usage
+## Usage
 
 `pnpm db:migrate` applies migrations. `pnpm test` runs the suite.
 
 > [!TIP]
 > `pnpm export:openapi` writes the contract if you want to read the API without starting the map.
 
-## 🤝 Contributing
+## Contributing
 
 > [!CAUTION]
 > Polishing the API does not open the pilot. It is still half of a closed experiment.
@@ -69,6 +69,6 @@ Repository by [FraVelz](https://github.com/FraVelz).
 > [!WARNING]
 > Do not commit `.env`. The database URL stays local.
 
-## 📄 License
+## License
 
 This repository does not include a license file.

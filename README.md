@@ -26,7 +26,7 @@ Backend real con Postgres y Prisma, pruebas y CI. Junto con eco-bogota-web forma
   </a>
 </p>
 
-## ✨ Características
+## Características
 
 - NestJS, Prisma y Postgres.
 - `pnpm test` y `pnpm test:e2e`.
@@ -35,13 +35,13 @@ Backend real con Postgres y Prisma, pruebas y CI. Junto con eco-bogota-web forma
 > [!NOTE]
 > Este repo no se entiende solo. El mapa está en eco-bogota-web.
 
-## 🛠️ Tecnologías
+## Tecnologías
 
 - **NestJS** — el servicio HTTP.
 - **Prisma y Postgres** — datos y migraciones.
 - **pnpm** — `start:dev`, `db:migrate`, `test`.
 
-## 🚀 Inicio rápido
+## Inicio rápido
 
 ```bash
 cp .env.example .env
@@ -52,14 +52,14 @@ pnpm start:dev
 > [!IMPORTANT]
 > Hace falta `.env` (desde `.env.example`) y una base Postgres antes de migrar.
 
-## 📖 Uso
+## Uso
 
 `pnpm db:migrate` aplica migraciones. `pnpm test` corre la suite.
 
 > [!TIP]
 > `pnpm export:openapi` escribe el contrato si quieres leer la API sin arrancar el mapa.
 
-## 🤝 Contribuir
+## Contribuir
 
 > [!CAUTION]
 > Pulir la API no abre el piloto. Sigue siendo la mitad de un experimento cerrado.
@@ -69,6 +69,6 @@ Repositorio de [FraVelz](https://github.com/FraVelz).
 > [!WARNING]
 > No subas `.env`. La URL de la base va solo en local.
 
-## 📄 Licencia
+## Licencia
 
 Este repositorio no incluye un archivo de licencia.
