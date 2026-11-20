@@ -7,4 +7,4 @@ alwaysApply: true
 
 Use `git commit -F /tmp/commit-msg.txt`. Never add Co-authored-by Cursor. No push unless requested.
 
-Follow [`.cursor/commands/auto-commit.md`](../commands/auto-commit.md).
+Follow `~/.cursor/commands/auto-commit.md`.
